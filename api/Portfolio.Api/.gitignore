@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+*.user
+api/Portfolio.Api/wwwroot/media/
+api/Portfolio.Api/wwwroot/snapshot/
+api/Portfolio.Api/wwwroot/images/
+api/Portfolio.Api/wwwroot/cvs/
+
+# Angular / Node
+node_modules/
+web/dist/
+web/.angular/
+
+# Editors / OS
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

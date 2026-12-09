@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Portfolio.Api</RootNamespace>
+    <UserSecretsId>dt-portfolio-api</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- "11.*" = newest stable 11.x release. Pin exact versions later if you prefer. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.*">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.*" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.*" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.*" />
+  </ItemGroup>
+
+</Project>
