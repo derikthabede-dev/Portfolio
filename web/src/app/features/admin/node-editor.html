@@ -1,0 +1,126 @@
+<app-modal [heading]="heading()" [wide]="true" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    @if (isProfile()) {
+      <div class="form-section">About you (centre node)</div>
+      <div class="form-row" formGroupName="profile">
+        <div class="field" [class.has-error]="invalid(profileControls.firstName)">
+          <label for="p-first">First name <span class="req">*</span></label>
+          <input id="p-first" formControlName="firstName" maxlength="50" />
+          @if (invalid(profileControls.firstName)) { <div class="field-error">First name is required.</div> }
+        </div>
+        <div class="field" [class.has-error]="invalid(profileControls.surname)">
+          <label for="p-surname">Surname <span class="req">*</span></label>
+          <input id="p-surname" formControlName="surname" maxlength="50" />
+          @if (invalid(profileControls.surname)) { <div class="field-error">Surname is required.</div> }
+        </div>
+      </div>
+    } @else {
+      <div class="field" [class.has-error]="invalid(form.controls.title)">
+        <label for="n-title">Title <span class="req">*</span></label>
+        <input id="n-title" formControlName="title" maxlength="60" />
+        @if (invalid(form.controls.title)) { <div class="field-error">A title is required.</div> }
+      </div>
+    }
+
+    <div class="field">
+      <label for="n-subtitle">Subtitle</label>
+      <input id="n-subtitle" formControlName="subtitle" maxlength="80" />
+    </div>
+
+    <div class="field">
+      <label for="n-body">Description</label>
+      <textarea id="n-body" rows="5" formControlName="body" maxlength="4000"></textarea>
+      <div class="field-hint">Leave a blank line between paragraphs.</div>
+    </div>
+
+    <div class="field">
+      <label for="n-tags">Tags</label>
+      <input id="n-tags" formControlName="tags" />
+      <div class="field-hint">Comma separated, e.g. SQL, Python, Leadership</div>
+    </div>
+
+    <div class="field" [class.has-error]="invalid(form.controls.linkUrl)">
+      <label for="n-link">Link (optional)</label>
+      <input id="n-link" type="url" formControlName="linkUrl" placeholder="https://…" />
+      @if (invalid(form.controls.linkUrl)) { <div class="field-error">Enter a full link starting with https://</div> }
+    </div>
+
+    <div class="form-section">{{ isProfile() ? 'Profile picture' : 'Picture' }}</div>
+    <div class="picker">
+      <div class="picker-preview">
+        @if (mediaUrl(); as url) {
+          <img [src]="url" alt="Selected picture" />
+        } @else {
+          <span class="picker-empty">No picture</span>
+        }
+        <div class="picker-buttons">
+          <label class="btn btn-small" [class.disabled]="uploading()">
+            {{ uploading() === 'image' ? 'Uploading…' : mediaUrl() ? 'Replace picture' : 'Upload picture' }}
+            <input type="file" accept="image/*" hidden (change)="onPictureSelected($event)" [disabled]="!!uploading()" />
+          </label>
+          @if (mediaUrl()) {
+            <button type="button" class="btn btn-small btn-ghost" (click)="mediaUrl.set(null)">Remove</button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (isProfile()) {
+      <div class="form-section">Contact & links (shown on the centre node)</div>
+      <div formGroupName="profile" class="form">
+        <div class="field" [class.has-error]="invalid(profileControls.email)">
+          <label for="p-email">Email address <span class="req">*</span></label>
+          <input id="p-email" type="email" formControlName="email" maxlength="120" />
+          @if (invalid(profileControls.email)) { <div class="field-error">Enter a valid email address.</div> }
+        </div>
+        <div class="form-row">
+          <div class="field" [class.has-error]="invalid(profileControls.githubUrl)">
+            <label for="p-github">GitHub URL</label>
+            <input id="p-github" type="url" formControlName="githubUrl" placeholder="https://github.com/…" />
+            @if (invalid(profileControls.githubUrl)) { <div class="field-error">Enter a full https:// link.</div> }
+          </div>
+          <div class="field" [class.has-error]="invalid(profileControls.linkedinUrl)">
+            <label for="p-linkedin">LinkedIn URL</label>
+            <input id="p-linkedin" type="url" formControlName="linkedinUrl" placeholder="https://www.linkedin.com/in/…" />
+            @if (invalid(profileControls.linkedinUrl)) { <div class="field-error">Enter a full https:// link.</div> }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">CV (downloadable)</div>
+      <div class="picker">
+        <div class="picker-preview">
+          @if (cvUrl()) {
+            <span class="picker-file">📄 {{ cvFileName() || 'CV' }}</span>
+          } @else {
+            <span class="picker-empty">No CV uploaded</span>
+          }
+          <div class="picker-buttons">
+            <label class="btn btn-small" [class.disabled]="uploading()">
+              {{ uploading() === 'cv' ? 'Uploading…' : cvUrl() ? 'Replace CV' : 'Upload CV' }}
+              <input type="file" accept=".pdf,.doc,.docx" hidden (change)="onCvSelected($event)" [disabled]="!!uploading()" />
+            </label>
+            @if (cvUrl()) {
+              <button type="button" class="btn btn-small btn-ghost" (click)="removeCv()">Remove</button>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <label class="check">
+        <input type="checkbox" formControlName="isPublished" />
+        Published (untick to keep it as a hidden draft)
+      </label>
+    }
+
+    <button type="submit" hidden></button>
+  </form>
+
+  <ng-container modal-actions>
+    <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="saving() || !!uploading()" (click)="save()">
+      {{ saving() ? 'Saving…' : isNew() ? 'Add node' : 'Save changes' }}
+    </button>
+  </ng-container>
+</app-modal>
