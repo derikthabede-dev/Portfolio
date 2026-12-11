@@ -51,9 +51,9 @@ internal static class SeedData
 
     private static readonly Item Tree = new(
         "Derik Thabede",
-        "Business Analyst · Johannesburg",
-        "Business Analyst working where IT operations, data and governance meet — CMDB quality, application monitoring and turning messy data into clear decisions. Completing Honours studies at the University of Pretoria.",
-        ["Business Analysis", "CMDB / ServiceNow", "Monitoring", "Data & Python", "Research"],
+        "System Analyst · Johannesburg",
+        "Analyst working where IT operations, data and governance meet.CMDB quality, application monitoring and turning messy data into clear decisions. Completing Honours studies at the University of Pretoria.",
+        ["Systems Analysis & Architecture", "CMDB / ServiceNow", "Monitoring", "Data & Python", "Research"],
         [
             new("2022", "Foundations", "Sample year — replace with your own story.", ["Sample"],
             [
