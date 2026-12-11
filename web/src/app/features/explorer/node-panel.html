@@ -1,0 +1,82 @@
+<!-- The single-item loop re-creates the content when the focused node changes, which replays the entrance animation. -->
+@for (current of [node()]; track current.id) {
+  <div class="panel-content swap">
+    @if (current.mediaUrl) {
+      <img class="p-image" [src]="current.mediaUrl" [alt]="current.title" />
+    }
+
+    <div class="p-kicker">{{ kicker() }}{{ trail() }}</div>
+    <h1 class="p-title">
+      {{ current.title }}
+      @if (!current.isPublished) { <span class="badge-draft">Draft</span> }
+    </h1>
+    @if (current.subtitle) { <div class="p-sub">{{ current.subtitle }}</div> }
+
+    @if (paragraphs().length) {
+      <div class="p-desc">
+        @for (paragraph of paragraphs(); track $index) { <p>{{ paragraph }}</p> }
+      </div>
+    }
+
+    @if (current.tags.length) {
+      <div class="p-tags">
+        @for (tag of current.tags; track tag) { <span>{{ tag }}</span> }
+      </div>
+    }
+
+    @if (link(); as href) {
+      <a class="p-link" [href]="href" target="_blank" rel="noopener noreferrer">Open link ↗</a>
+    }
+
+    @if (depth() === 0) {
+      <div class="p-actions">
+        @if (github(); as href) {
+          <a class="action" [href]="href" target="_blank" rel="noopener noreferrer"><app-icon name="github" />GitHub</a>
+        }
+        @if (linkedin(); as href) {
+          <a class="action" [href]="href" target="_blank" rel="noopener noreferrer"><app-icon name="linkedin" />LinkedIn</a>
+        }
+        @if (cv(); as href) {
+          <a class="action" [href]="href" target="_blank" rel="noopener noreferrer" [attr.download]="profile()?.cvFileName">
+            <app-icon name="download" />Download CV
+          </a>
+        }
+        <button type="button" class="action action-primary" (click)="contact.emit()"><app-icon name="mail" />Contact me</button>
+      </div>
+    }
+
+    @if (isAdmin()) {
+      <div class="p-admin">
+        <div class="p-admin-title">Admin · this node</div>
+        <div class="p-admin-row">
+          <button type="button" class="btn btn-small" (click)="edit.emit(current.id)">✎ Edit</button>
+          <button type="button" class="btn btn-small" (click)="addChild.emit(current.id)">+ Add sub-node</button>
+          @if (depth() > 0) {
+            <button type="button" class="btn btn-small" title="Move up" [disabled]="siblingIndex() === 0"
+                    (click)="move.emit({ id: current.id, direction: -1 })">▲</button>
+            <button type="button" class="btn btn-small" title="Move down" [disabled]="siblingIndex() >= siblingCount() - 1"
+                    (click)="move.emit({ id: current.id, direction: 1 })">▼</button>
+            <button type="button" class="btn btn-small btn-danger" (click)="remove.emit(current.id)">✕ Delete</button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (children().length) {
+      <div class="p-kids-title">{{ depth() === 0 ? 'Select a year' : 'Explore' }}</div>
+      <div class="p-kids">
+        @for (child of children(); track child.id) {
+          <button type="button" (click)="navigate.emit(child.id)"
+                  (mouseenter)="hoverChild.emit(child.id)" (mouseleave)="hoverChild.emit(null)">
+            <b>{{ child.title }} @if (!child.isPublished) { <span class="badge-draft">Draft</span> }</b>
+            <small>{{ child.subtitle }}</small>
+          </button>
+        }
+      </div>
+    }
+
+    @if (parent(); as back) {
+      <button type="button" class="p-back" (click)="retrace.emit()">↩  Retrace to {{ back.title }}</button>
+    }
+  </div>
+}

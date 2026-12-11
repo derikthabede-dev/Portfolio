@@ -1,0 +1,74 @@
+<canvas #stage id="stage" aria-label="Interactive portfolio graph"></canvas>
+@if (theme().key === 'holo') {
+  <div id="scanlines"></div>
+  <div id="vignette"></div>
+  <pre id="readout">{{ readout() }}</pre>
+}
+
+<div id="brand">
+  <div class="name">{{ store.root()?.title ?? 'Portfolio' }}</div>
+  <div class="role">Portfolio</div>
+</div>
+
+<nav id="crumbs" aria-label="Breadcrumb">
+  @for (crumb of path(); track crumb.id; let i = $index, last = $last) {
+    <button type="button" [class.cur]="last" [attr.aria-current]="last ? 'page' : null"
+            (click)="!last && navigateTo(crumb.id)">{{ crumbLabel(crumb.title, i) }}</button>
+  }
+</nav>
+
+@if (isAdmin()) {
+  <app-admin-bar (editProfile)="openProfileEditor()" (openMessages)="dialog.set({ kind: 'messages' })" />
+}
+
+@if (focusNode(); as node) {
+  <app-node-panel
+    [node]="node"
+    [path]="path()"
+    [children]="children()"
+    [siblingCount]="siblings().length"
+    [siblingIndex]="siblingIndex()"
+    [profile]="store.profile()"
+    [kicker]="kicker()"
+    [isAdmin]="isAdmin()"
+    (navigate)="navigateTo($event)"
+    (retrace)="retrace()"
+    (hoverChild)="hoverChild($event)"
+    (contact)="openContact()"
+    (edit)="openEditor($event)"
+    (addChild)="openEditor(null, $event)"
+    (move)="move($event)"
+    (remove)="dialog.set({ kind: 'delete', nodeId: $event })" />
+} @else if (store.loading()) {
+  <aside id="panel"><p class="modal-text">Loading portfolio…</p></aside>
+}
+
+<button id="contact-fab" type="button" (click)="openContact()"><app-icon name="mail" />Contact me</button>
+<div id="hint">{{ theme().hint }}</div>
+<div #tooltip id="tooltip" role="tooltip"></div>
+
+@switch (dialog()?.kind) {
+  @case ('contact') {
+    @if (store.profile(); as profile) {
+      <app-contact-dialog [profile]="profile" (closed)="dialog.set(null)" />
+    }
+  }
+  @case ('messages') {
+    <app-messages-dialog (closed)="dialog.set(null)" />
+  }
+  @case ('editor') {
+    @if (dialog(); as d) {
+      @if (d.kind === 'editor') {
+        <app-node-editor [nodeId]="d.nodeId" [parentId]="d.parentId" (closed)="dialog.set(null)" (created)="onCreated($event)" />
+      }
+    }
+  }
+  @case ('delete') {
+    @if (dialog(); as d) {
+      @if (d.kind === 'delete') {
+        <app-confirm-dialog heading="Delete node?" [message]="deleteWarning(d.nodeId)" confirmText="Delete" [danger]="true"
+                            (answered)="confirmDelete(d.nodeId, $event)" />
+      }
+    }
+  }
+}
